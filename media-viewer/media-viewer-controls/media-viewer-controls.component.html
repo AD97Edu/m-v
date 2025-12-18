@@ -1,0 +1,58 @@
+<div class="controls-container" [class.modal-mode]="isModalMode()">
+  @if (showHelpText) {
+  <div class="help-text">
+    <span>Arrastre para mover imagen • Rueda del ratón para zoom • R para rotar</span>
+  </div>
+  }
+
+  <div class="viewer-footer">
+    <div class="footer-wrapper">
+      <div class="image-controls">
+        <span>
+          {{ currentIndex() + 1 }} / {{ totalItems || 0 }}
+        </span>
+
+        <span class="divider"></span>
+
+        <button mat-icon-button (click)="zoomOut.emit()" title="Alejar" [disabled]="!showZoomControls">
+          <mat-icon>zoom_out</mat-icon>
+        </button>
+
+        <button mat-icon-button (click)="resetTransform.emit()" title="Restablecer posición" [disabled]="!showZoomControls">
+          <mat-icon>center_focus_weak</mat-icon>
+        </button>
+
+        <button mat-icon-button (click)="zoomIn.emit()" title="Ampliar" [disabled]="!showZoomControls">
+          <mat-icon>zoom_in</mat-icon>
+        </button>
+
+        <span class="divider"></span>
+
+        <button mat-icon-button (click)="rotateLeft.emit()" title="Rotar a la izquierda" [disabled]="!showZoomControls">
+          <mat-icon>rotate_left</mat-icon>
+        </button>
+
+        <button mat-icon-button (click)="rotateRight.emit()" title="Rotar a la derecha" [disabled]="!showZoomControls">
+          <mat-icon>rotate_right</mat-icon>
+        </button>
+
+        <span class="divider"></span>
+
+        <button mat-icon-button (click)="toggleDisplayMode.emit()" [title]="displayModeTitle" [disabled]="!showZoomControls || isRealSizeDisabled()">
+          <mat-icon>{{ showZoomControls ? displayModeIcon : 'photo_size_select_actual' }}</mat-icon>
+        </button>
+
+        <span class="zoom-indicator">{{ showZoomControls ? (scale() * 100).toFixed(0) : 100 }}%</span>
+        <span class="divider"></span>
+
+        <button mat-icon-button (click)="prev.emit()" title="Anterior" [disabled]="!hasMultipleMedias">
+          <mat-icon>skip_previous</mat-icon>
+        </button>
+
+        <button mat-icon-button (click)="next.emit()" title="Siguiente" [disabled]="!hasMultipleMedias">
+          <mat-icon>skip_next</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,128 @@
+<div class="fullscreen-viewer-container modal-mode" (click)="onBackgroundClick($event)" [class.invisible-backdrop]="invisibleBackdrop">
+
+  <button class="close-button" data-prevent-close="true" (click)="close()" aria-label="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+
+  @if (currentMedia; as media) {
+  <div class="viewer-content">
+
+    @if (showLoadingSpinner && (media.typeId === mediaTypes.IMAGE || media.typeId === mediaTypes.VIDEO)) {
+    <div class="media-loading-spinner" data-prevent-close="true">
+      <div class="spinner"></div>
+      <p>Cargando...</p>
+    </div>
+    }
+
+    @if (isCurrentMediaConverting && media.typeId === mediaTypes.IMAGE) {
+    <div class="heic-loading-spinner" data-prevent-close="true">
+      <div class="spinner"></div>
+      <p>Convirtiendo imagen HEIC...</p>
+    </div>
+    }
+
+    @if (media.typeId === mediaTypes.IMAGE && !isCurrentMediaConverting) {
+    <div class="media-container image-container" #imageContainer
+      [class.real-size-container]="displayMode === 'real'"
+      [class.is-loading]="isMediaLoading"
+      data-prevent-close="true"
+      (mousedown)="onMouseDown($event)">
+      @if (!imageLoadError) {
+      <div class="media-image-wrapper" [style.transform]="getTransformStyle()">
+        <img #mediaImage [src]="mediaSrc" class="media-image" 
+          [class.fit-mode]="displayMode === 'fit'" 
+          [class.real-size-mode]="displayMode === 'real'"
+          alt="Error al cargar imagen"
+          draggable="false" (load)="onMediaLoaded()" (error)="onImageError()" />
+      </div>
+      } @else {
+      <div class="image-fallback">
+        <mat-icon>broken_image</mat-icon>
+        <p>No se ha podido recuperar la imagen</p>
+      </div>
+      }
+    </div>
+    }
+
+    @if (media.typeId === mediaTypes.VIDEO && !isCurrentMediaConverting) {
+    <div class="media-container video-container" #videoContainer
+      [class.is-loading]="isMediaLoading"
+      data-prevent-close="true"
+      (mousedown)="onMouseDown($event)">
+      <div class="media-video-wrapper" [style.transform]="getTransformStyle()">
+        <video #mediaVideo [src]="mediaSrc" controls class="media-video" preload="auto"
+          autoplay (loadedmetadata)="onMediaLoaded()">
+          Tu navegador no soporta el elemento de video.
+        </video>
+      </div>
+    </div>
+    }
+
+    @if (media.typeId === mediaTypes.AUDIO) {
+    <div class="media-container audio-container" data-prevent-close="true">
+      <div class="audio-wrapper">
+        <mat-icon class="audio-icon">audiotrack</mat-icon>
+        <audio [src]="mediaSrc" controls class="media-audio" autoplay></audio>
+      </div>
+    </div>
+    }
+
+    @if (media?.typeId === mediaTypes.DOCUMENT) {
+    <div class="media-container document-container" data-prevent-close="true">
+      @if (!pdfLoadError) {
+      <iframe [src]="mediaSrc" frameborder="0" class="media-document"
+        #pdfIframe (load)="onPdfLoad()"></iframe>
+      }
+      @if (pdfLoadError) {
+      <div class="pdf-fallback">
+        <mat-icon>picture_as_pdf</mat-icon>
+        <p>
+          PDF con enlace de descarga directa.
+          <a [href]="media?.url" target="_blank">Descargar para visualizarlo.</a>
+        </p>
+      </div>
+      }
+    </div>
+    }
+
+    @if (media?.typeId === mediaTypes.QR) {
+    <div class="media-container qr-container" data-prevent-close="true">
+      <div class="qr-stack">
+        <div class="qr-wrapper"
+          (mousedown)="onMouseDown($event)">
+          <qrcode [qrdata]="media?.url || ''" [width]="250"
+            [errorCorrectionLevel]="'M'" colorLight="#ffffff"
+            colorDark="#000000ff" class="qr-code"></qrcode>
+        </div>
+
+        @if (media?.url?.length < 100) {
+        <div class="qr-url">{{ media?.url }}</div>
+        }
+      </div>
+    </div>
+    }
+
+  </div>
+
+  @if (showControls) {
+    <app-media-viewer-controls
+      data-prevent-close="true"
+      [currentIndex]="currentIndex"
+      [media]="media"
+      [medias]="medias"
+      [scale]="scale"
+      [displayMode]="displayMode"
+      [isRealSizeDisabled]="imageAlreadyAtRealSize"
+      (zoomIn)="zoomIn()"
+      (zoomOut)="zoomOut()"
+      (resetTransform)="resetTransform()"
+      (rotateLeft)="rotateLeft()"
+      (rotateRight)="rotateRight()"
+      (toggleDisplayMode)="toggleDisplayMode()"
+      (prev)="prev()"
+      (next)="next()">
+    </app-media-viewer-controls>
+  }
+
+}
+</div>

@@ -1,0 +1,136 @@
+:host {
+  display: block;
+}
+
+.controls-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+
+  &.modal-mode {
+    align-items: center;
+    gap: 8px;
+    max-width: 1200px;
+    margin: 0 auto;
+
+    .help-text {
+      position: relative;
+      bottom: auto;
+      left: auto;
+      transform: none;
+      width: 100%;
+      margin: 0 auto;
+      max-width: 640px;
+      text-align: center;
+      background-color: transparent !important;
+      padding: 0;
+      color: rgba(255, 255, 255, .8);
+    }
+
+    .viewer-footer {
+      width: 100%;
+      margin-bottom: 0;
+    }
+
+    .viewer-footer .footer-wrapper {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .image-controls {
+      margin: 0;
+      width: 100%;
+      max-width: 500px;
+      justify-content: center;
+      background-color: rgba(39, 37, 37, .95);
+      padding: 6px 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.35);
+      color: white;
+    }
+  }
+}
+
+.viewer-footer {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+
+  .footer-wrapper {
+    pointer-events: auto;
+    display: inline-flex;
+  }
+}
+
+.image-controls {
+  margin: 0 10px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background-color: rgb(39, 37, 37);
+  border-radius: 24px;
+  padding: 4px 12px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  width: fit-content;
+  min-width: fit-content;
+
+  > span,
+  button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  button[disabled] {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
+
+    mat-icon {
+      color: rgba(255, 255, 255, 0.3);
+    }
+  }
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  background-color: rgba(255, 255, 255, .3);
+  margin: 0 8px;
+  flex-shrink: 0;
+}
+
+.zoom-indicator {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 8px;
+  min-width: 50px;
+  text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.help-text {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, .7);
+  font-size: 14px;
+  text-align: center;
+  background-color: rgb(39, 37, 37) !important;
+  padding: 8px 16px;
+  border-radius: 20px;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+.footer-wrapper {
+  width: auto;
+}
+
+button{
+  color: white;
+}

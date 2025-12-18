@@ -1,0 +1,171 @@
+<mat-dialog-content>
+    @if (isSummary) {
+    <div class="preview-container summary-mode">
+        <div class="slider-container summary-slider" style="margin-top: 10px; margin-bottom: 10px;">
+            @if (labelMedia) {
+            <div class="slider-item summary-slider-item">
+                @if (labelMedia.typeId === mediaTypes.IMAGE) {
+                <div class="image-preview-wrapper" (click)="expandFullscreen(initialMediaIndex)">
+                    @if (isLoadingHeic) {
+                    <div class="heic-loading-spinner summary-spinner">
+                        <div class="spinner"></div>
+                        <p>Convirtiendo HEIC...</p>
+                    </div>
+                    } @else {
+                    @if (isSummaryMediaLoading && !summaryImageLoadError) {
+                    <div class="summary-loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Cargando...</p>
+                    </div>
+                    }
+                    @if (!summaryImageLoadError) {
+                    <img [src]="getImageZoomUrl(labelMedia)"
+                        [style]="{'transform': 'rotate(' + rotationAngle + 'deg)'}"
+                        [class.is-loading]="isSummaryMediaLoading"
+                        class="summary-img" [alt]="getAltText(labelMedia)"
+                        (load)="onSummaryMediaLoaded()" (error)="onSummaryImageError()" />
+                    }
+                    @if (summaryImageLoadError) {
+                    <div class="summary-image-fallback">
+                        <mat-icon>broken_image</mat-icon>
+                        <p>Imagen no encontrada</p>
+                    </div>
+                    }
+                    }
+                </div>
+                }
+
+                @if (labelMedia.typeId === mediaTypes.VIDEO) {
+                <div class="video-preview-wrapper" (click)="expandFullscreen(initialMediaIndex)">
+                    @if (isSummaryMediaLoading) {
+                    <div class="summary-loading-spinner">
+                        <div class="spinner"></div>
+                        <p class="load-text">Cargando...</p>
+                    </div>
+                    }
+                    <video class="summary-video" [src]="getMediaSource(labelMedia)" preload="metadata"
+                        [class.is-loading]="isSummaryMediaLoading"
+                        muted playsinline disablePictureInPicture 
+                        (loadedmetadata)="onVideoMetadataLoaded($event)" (loadeddata)="onSummaryMediaLoaded()">
+                    </video>
+                    <div class="video-play-overlay" [class.is-loading]="isSummaryMediaLoading">
+                        <svg class="play-icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M8,5.14V19.14L19,12.14L8,5.14Z" />
+                        </svg>
+                    </div>
+                </div>
+                }
+
+                @if (labelMedia.typeId === mediaTypes.AUDIO) {
+                <div class="media-audio-wrapper">
+                    <audio [src]="getMediaSource(labelMedia)" controls class="media-audio">
+                    </audio>
+                </div>
+                }
+
+                @if (labelMedia.typeId === mediaTypes.DOCUMENT) {
+                <div class="pdf-preview-wrapper" (click)="expandFullscreen(initialMediaIndex)">
+                    <div class="pdf-preview-overlay">
+                        <svg class="pdf-icon" viewBox="0 0 24 24">
+                            <path fill="currentColor"
+                                d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M10,19L12,15H9V10H15V15L13,19H10Z" />
+                        </svg>
+                        <span class="pdf-text">Click para ver PDF</span>
+                    </div>
+                </div>
+                }
+
+                @if (labelMedia.typeId === mediaTypes.QR) {
+                <qrcode [qrdata]="labelImage || ''" (click)="expandFullscreen(initialMediaIndex)"
+                    colorLight="#ffffff" colorDark="#000000ff" [width]="150" [errorCorrectionLevel]="'M'"
+                    class="media qr-code">
+                </qrcode>
+                }
+            </div>
+            }
+        </div>
+    </div>
+    } @else {
+    <div class="preview-container">
+        @if (labelMedia) {
+        @if (labelMedia.typeId === mediaTypes.IMAGE || labelMedia.typeId === mediaTypes.QR) {
+        <div class="navigation-buttons">
+            @if (labelMedia.typeId === mediaTypes.IMAGE) {
+            <button class="refresh-button" (click)="rotateRight()" title="Rotar" aria-label="Rotar imagen a la derecha">
+                <mat-icon>rotate_right</mat-icon>
+            </button>
+            }
+            <button class="refresh-button" (click)="expandFullscreen(initialMediaIndex)"
+                title="Expandir a pantalla completa" aria-label="Expandir a pantalla completa">
+                <mat-icon>open_in_full</mat-icon>
+            </button>
+        </div>
+        }
+        }
+
+        <div class="slider-container">
+            @if (labelMedia) {
+            <div class="slider-item">
+                @if (labelMedia.typeId === mediaTypes.IMAGE) {
+                <div class="image-wrapper" #imageWrapper
+                     [class.rotated-sideways]="isRotatedSideways"
+                     [style]="{
+                       'width': width ? width + 'px' : null,
+                       'height': height ? height + 'px' : null
+                     }">
+                    @if (isLoadingHeic) {
+                    <div class="heic-loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Convirtiendo imagen HEIC...</p>
+                    </div>
+                    } @else {
+                    <lib-ngx-image-zoom [style]="getImageTransformStyle()"
+                        class="media media-img list-img" [thumbImage]="getImageZoomUrl(labelMedia)"
+                        [fullImage]="getImageZoomUrl(labelMedia)" [magnification]="0" [enableLens]="true"
+                        [scrollTop]="true" [enableScrollZoom]="true" [zoomMode]="'toggle-freeze'" [lensWidth]="250"
+                        [lensHeight]="250" [maxZoomRatio]="5">
+                    </lib-ngx-image-zoom>
+                    }
+                </div>
+                }
+
+                @if (labelMedia.typeId === mediaTypes.VIDEO) {
+                <video [src]="getMediaSource(labelMedia)" controls class="media media-video" controlsList="nodownload">
+                    Tu navegador no soporta el elemento de video.
+                </video>
+                }
+
+                @if (labelMedia.typeId === mediaTypes.AUDIO) {
+                <div class="media-audio-wrapper">
+                    <audio [src]="getMediaSource(labelMedia)" controls class="media-audio">
+                    </audio>
+                </div>
+                }
+
+                @if (labelMedia.typeId === mediaTypes.DOCUMENT) {
+                <iframe [src]="getMediaSource(labelMedia)" frameborder="0" class="media media-document">
+                </iframe>
+                }
+
+                @if (labelMedia.typeId === mediaTypes.QR) {
+                <div style="text-align: center; border-radius: 10px">
+                    <qrcode [qrdata]="labelImage || ''" (click)="expandFullscreen(initialMediaIndex)"
+                        colorLight="#ffffff" colorDark="#000000ff" [width]="200" [errorCorrectionLevel]="'M'"
+                        class="media qr-code">
+                    </qrcode>
+                    <span style="display: block; margin-top: 8px">{{labelImage}}</span>
+                </div>
+                }
+            </div>
+            }
+        </div>
+
+        @if(dataDialog) {
+        <mat-dialog-actions>
+            <button type="button" class="c-button c-button--transparent" style="margin-left: auto;"
+                (click)="closeDialog()">Cerrar</button>
+        </mat-dialog-actions>
+        }
+    </div>
+    }
+</mat-dialog-content>
